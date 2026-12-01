@@ -1,6 +1,6 @@
 import csv
 from typing import Generator
-from models import Movie  # Импортируем наш класс фильма
+from models import Movie  
 
 
 def load_movies(filepath: str) -> Generator[Movie, None, None]:
@@ -22,17 +22,14 @@ def load_movies(filepath: str) -> Generator[Movie, None, None]:
                 rating=0.0
             )
 
-            # Вместо return используем yield!
-            # yield возвращает фильм и "ставит функцию на паузу", не загружая следующий
             yield movie
 
 
 # --- Проверка работы генератора ---
 if __name__ == "__main__":
-    # Тебе понадобится создать фейковый файлик movies.csv рядом со скриптом,
-    # чтобы проверить работу (смотри инструкцию ниже)
+    
 
-    # Мы не загружаем весь список! Мы запрашиваем фильмы по одному.
+   
     generator = load_movies("movies.csv")
 
     print("Первый фильм:", next(generator))
