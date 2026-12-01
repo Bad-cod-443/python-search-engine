@@ -5,12 +5,10 @@ from models import Movie
 
 class MovieIndex:
     def __init__(self):
-        # Храним сами объекты фильмов по их ID для быстрого доступа
+    
         self.movies_by_id: dict[int, Movie] = {}
 
-        # Это и есть инвертированный индекс.
-        # defaultdict(set) означает, что если жанра еще нет в словаре,
-        # он автоматически создаст для него пустое множество (set).
+        
         self.genre_index: dict[str, set[int]] = defaultdict(set)
 
     def add_movie(self, movie: Movie):
@@ -43,13 +41,11 @@ if __name__ == "__main__":
 
     from data_loader import load_movies
 
-    # Инициализируем наш "движок"
     index = MovieIndex()
 
     # Читаем фильмы через генератор и добавляем в индекс
     print("Загрузка данных в индекс...")
     for movie in load_movies("movies.csv"):
-        # Для наглядности добавим фейковый рейтинг, чтобы проверить сортировку
         # Пусть у первого фильма будет рейтинг 8.0, у второго 7.5, у третьего 9.0
         if movie.movie_id == 1:
             movie.rating = 8.0
@@ -62,7 +58,6 @@ if __name__ == "__main__":
 
     print("\nДанные загружены! Ищем все фильмы жанра 'Comedy'...")
 
-    # Мгновенный поиск за O(1)
     comedies = index.search_by_genre("Comedy")
 
     for comedy in comedies:
@@ -70,17 +65,17 @@ if __name__ == "__main__":
 
     print("\n--- ТЕСТ КЭШИРОВАНИЯ ---")
     print("1. Второй поиск Comedy:")
-    index.search_by_genre("Comedy")  # Должен взять из кэша!
+    index.search_by_genre("Comedy") 
 
     print("\n2. Поиск Action:")
-    index.search_by_genre("Action")  # Должен пойти в базу (кэш теперь помнит Comedy и Action)
+    index.search_by_genre("Action")  
 
     print("\n3. Третий поиск Comedy:")
-    index.search_by_genre("Comedy")  # Взял из кэша, Comedy стал самым свежим
+    index.search_by_genre("Comedy")  
 
     print("\n4. Поиск Sci-Fi (переполнение):")
-    index.search_by_genre("Sci-Fi")  # Пойдет в базу. Кэш переполнен (размер 2).
-    # Самым старым был Action, он удалится!
+    index.search_by_genre("Sci-Fi")  
+   
 
     print("\n5. Снова поиск Action:")
-    index.search_by_genre("Action")  # Снова пойдет в базу, так как мы его удалили!
+    index.search_by_genre("Action")  
