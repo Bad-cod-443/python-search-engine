@@ -31,7 +31,7 @@ class MovieIndex:
         # Достаем сами объекты фильмов из базы по их ID
         result = [self.movies_by_id[m_id] for m_id in movie_ids]
 
-        # Сортируем результат (по умолчанию сработает наш __lt__ из Movie, то есть по рейтингу)
+        # Сортируем результат 
         return sorted(result)
 
 
