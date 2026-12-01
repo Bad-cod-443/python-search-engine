@@ -1,25 +1,35 @@
-from pyspark.sql import SparkSession
+from pyspark.sql import SparkSession, functions as F
 
-# 1. Создаем Spark Session (это твоя точка входа в мир Big Data)
-# master("local[*]") означает "использовать все доступные ядра процессора на моем компе"
-spark = SparkSession.builder \
-    .appName("RecSys_Data_Prep") \
-    .master("local[*]") \
+spark = (
+    SparkSession.builder
+    .appName("RecSysDataPrep")
+    .master("local[*]")
     .getOrCreate()
+)
+spark.sparkContext.setLogLevel("ERROR")
 
-print("🚀 Spark успешно запущен!")
-
-# 2. Читаем наш старый movies.csv
-# header=True говорит, что первая строка — это названия колонок
-# inferSchema=True заставляет Spark самому угадать типы данных (числа, строки)
 movies_df = spark.read.csv("movies.csv", header=True, inferSchema=True)
+ratings_df = spark.read.csv("ratings.csv", header=True, inferSchema=True)
 
-# 3. Смотрим, что получилось
-print("\n--- Схема данных (типы колонок) ---")
-movies_df.printSchema()
+movie_stats = ratings_df.groupBy("movieId").agg(
+    F.avg("rating").alias("movie_avg_rating"),
+    F.count("rating").alias("movie_rating_count"),
+)
 
-print("\n--- Первые строки датасета ---")
-movies_df.show(truncate=False)
+user_stats = ratings_df.groupBy("userId").agg(
+    F.avg("rating").alias("user_avg_rating"),
+    F.count("rating").alias("user_rating_count"),
+)
 
-# 4. Выключаем движок
+dataset = (
+    ratings_df
+    .join(movies_df, on="movieId", how="inner")
+    .join(movie_stats, on="movieId", how="left")
+    .join(user_stats, on="userId", how="left")
+    .withColumn("label", F.when(F.col("rating") >= 4.0, 1).otherwise(0))
+)
+
+dataset.write.mode("overwrite").parquet("prepared_data.parquet")
+print("Saved prepared_data.parquet, rows:", dataset.count())
+
 spark.stop()
