@@ -68,7 +68,7 @@ for epoch in range(5):
         total_loss += loss.item()
     print(f"Epoch {epoch + 1}/5 | Loss: {total_loss / len(loader):.4f}")
 
-# Считаем Recall@100 и сохраняем топ-100 кандидатов для CatBoost
+# Считаем Recall и сохраняем топ-100 кандидатов для CatBoost
 model.eval()
 with torch.no_grad():
     all_items = torch.arange(len(item2idx), device=device)
